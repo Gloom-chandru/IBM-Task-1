@@ -1,84 +1,84 @@
 import { useState, useEffect } from 'react'
 import './App.css'
-import ItemsTable from './components/ItemsTable'
-import ItemForm from './components/ItemForm'
-import { getItems, createItem, updateItem, deleteItem } from './services/api'
+import StudentsTable from './components/StudentsTable'
+import StudentForm from './components/StudentForm'
+import { getStudents, createStudent, updateStudent, deleteStudent } from './services/api'
 
 function App() {
-  const [items, setItems] = useState([])
+  const [students, setStudents] = useState([])
   const [loading, setLoading] = useState(true)
-  const [editingItem, setEditingItem] = useState(null)
+  const [editingStudent, setEditingStudent] = useState(null)
   const [showForm, setShowForm] = useState(false)
 
   useEffect(() => {
-    fetchItems()
+    fetchStudents()
   }, [])
 
-  const fetchItems = async () => {
+  const fetchStudents = async () => {
     try {
       setLoading(true)
-      const response = await getItems()
-      setItems(response.data)
+      const response = await getStudents()
+      setStudents(response.data)
     } catch (error) {
-      console.error('Error fetching items:', error)
-      alert('Failed to fetch items')
+      console.error('Error fetching students:', error)
+      alert('Failed to fetch students')
     } finally {
       setLoading(false)
     }
   }
 
-  const handleCreate = async (itemData) => {
+  const handleCreate = async (studentData) => {
     try {
-      await createItem(itemData)
-      await fetchItems()
+      await createStudent(studentData)
+      await fetchStudents()
       setShowForm(false)
-      alert('Item created successfully!')
+      alert('Student created successfully!')
     } catch (error) {
-      console.error('Error creating item:', error)
-      alert('Failed to create item')
+      console.error('Error creating student:', error)
+      alert(error.message || 'Failed to create student')
     }
   }
 
-  const handleUpdate = async (id, itemData) => {
+  const handleUpdate = async (id, studentData) => {
     try {
-      await updateItem(id, itemData)
-      await fetchItems()
-      setEditingItem(null)
+      await updateStudent(id, studentData)
+      await fetchStudents()
+      setEditingStudent(null)
       setShowForm(false)
-      alert('Item updated successfully!')
+      alert('Student updated successfully!')
     } catch (error) {
-      console.error('Error updating item:', error)
-      alert('Failed to update item')
+      console.error('Error updating student:', error)
+      alert(error.message || 'Failed to update student')
     }
   }
 
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this item?')) {
+    if (window.confirm('Are you sure you want to delete this student?')) {
       try {
-        await deleteItem(id)
-        await fetchItems()
-        alert('Item deleted successfully!')
+        await deleteStudent(id)
+        await fetchStudents()
+        alert('Student deleted successfully!')
       } catch (error) {
-        console.error('Error deleting item:', error)
-        alert('Failed to delete item')
+        console.error('Error deleting student:', error)
+        alert('Failed to delete student')
       }
     }
   }
 
-  const handleEdit = (item) => {
-    setEditingItem(item)
+  const handleEdit = (student) => {
+    setEditingStudent(student)
     setShowForm(true)
   }
 
   const handleCancel = () => {
-    setEditingItem(null)
+    setEditingStudent(null)
     setShowForm(false)
   }
 
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Items Management System</h1>
+        <h1>Student Management System</h1>
         <p>CRUD Operations with React & Express</p>
       </header>
 
@@ -87,15 +87,15 @@ function App() {
           <button 
             className="btn btn-primary" 
             onClick={() => {
-              setEditingItem(null)
+              setEditingStudent(null)
               setShowForm(true)
             }}
           >
-            + Add New Item
+            + Add New Student
           </button>
           <button 
             className="btn btn-secondary" 
-            onClick={fetchItems}
+            onClick={fetchStudents}
             disabled={loading}
           >
             🔄 Refresh
@@ -103,18 +103,18 @@ function App() {
         </div>
 
         {showForm && (
-          <ItemForm
-            item={editingItem}
-            onSubmit={editingItem ? (data) => handleUpdate(editingItem.id, data) : handleCreate}
+          <StudentForm
+            student={editingStudent}
+            onSubmit={editingStudent ? (data) => handleUpdate(editingStudent.id, data) : handleCreate}
             onCancel={handleCancel}
           />
         )}
 
         {loading ? (
-          <div className="loading">Loading items...</div>
+          <div className="loading">Loading students...</div>
         ) : (
-          <ItemsTable
-            items={items}
+          <StudentsTable
+            students={students}
             onEdit={handleEdit}
             onDelete={handleDelete}
           />
@@ -125,4 +125,3 @@ function App() {
 }
 
 export default App
-
